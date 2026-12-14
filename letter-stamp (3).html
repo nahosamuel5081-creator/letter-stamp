@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<title>ደብዳቤ ማህተምና ፊርማ</title>
+<meta name="claude:search" content="Amharic letter tool. Type a letter or upload a Word, PDF or photo letter, then upload photos of an official stamp and a signature, and the page removes the white background and places them on an A4 letter automatically. Drag to adjust, resize, then save as PDF. Also known as letter stamp and signature maker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap">
+<style>
+:root{--bg:#f4f4f1;--card:#fff;--tx:#1d1d1b;--mut:#666;--bd:#d8d8d2;--ac:#1a5fb4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1a;--card:#262625;--tx:#eee;--mut:#aaa;--bd:#444;--ac:#6ea8fe}}
+:root[data-theme="dark"]{--bg:#1b1b1a;--card:#262625;--tx:#eee;--mut:#aaa;--bd:#444;--ac:#6ea8fe}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Sans Ethiopic','Abyssinica SIL',Nyala,sans-serif;font-size:15px}
+h1{font-size:20px;margin:0 0 4px}
+.wrap{display:grid;grid-template-columns:380px 1fr;gap:16px;padding:16px;max-width:1300px;margin:auto}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input[type=text],textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:150px;resize:vertical}
+input[type=range]{width:100%}
+.box{border:1px dashed var(--bd);border-radius:10px;padding:10px;margin-top:12px}
+.box b{display:block;margin-bottom:4px}
+.row{display:flex;gap:8px;align-items:center;font-size:13px}
+.row span{min-width:70px;color:var(--mut)}
+.hint{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.5}
+.view{overflow-x:auto}
+#fit{transform-origin:top left}
+#page{position:relative;width:794px;height:1123px;background:#fff;color:#000;padding:70px 80px;box-shadow:0 2px 12px rgba(0,0,0,.25);overflow:hidden;font-size:17px;line-height:1.7}
+#hd{text-align:center;font-weight:700;font-size:20px;white-space:pre-wrap;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:18px}
+.meta{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+#bd{white-space:pre-wrap;margin-top:14px;text-align:justify}
+#sg{margin-top:36px}
+#sg div{font-weight:700}
+.mark{position:absolute;cursor:grab;touch-action:none;display:none;mix-blend-mode:multiply}
+.mark:hover{outline:1px dashed rgba(26,95,180,.6)}
+#m_st{border-radius:50%;overflow:hidden}
+.mark img{display:block;width:100%;pointer-events:none}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:#fff}
+ .panel,h1,.hint{display:none}
+ .wrap{display:block;padding:0}
+ #fit{transform:none!important;height:auto!important}
+ #page,.pg{box-shadow:none;margin:0}
+ .pg{page-break-after:always}
+ .mark{outline:none}
+}
+.pg{position:relative;width:794px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25);margin-bottom:16px;overflow:hidden;color:#000}
+.pg.bg{background-size:100% 100%;background-repeat:no-repeat}
+.dx{padding:70px 80px;min-height:1123px;font-size:17px;line-height:1.6}
+.dx img{max-width:100%}
+.dx table{border-collapse:collapse}
+.dx td,.dx th{border:1px solid #000;padding:3px 6px}
+button{padding:8px 16px;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:#fff;font:inherit;cursor:pointer}
+button.sec{background:var(--bg);color:var(--tx);border-color:var(--bd)}
+select{padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+<div class="panel">
+ <h1>ደብዳቤ ማህተምና ፊርማ</h1>
+ <div class="hint" style="margin:0">ደብዳቤውን ይጻፉ ወይም በ Word / PDF / ፎቶ ይጫኑ፣ ከዚያ የማህተምና የፊርማ ፎቶ ይጫኑ። ጀርባው በራሱ ተወግዶ ደብዳቤው ላይ ይቀመጣል።</div>
+ <div class="box" style="margin-top:10px"><b>ደብዳቤ እንዴት ይግባ?</b>
+  <label style="display:inline;margin-right:12px"><input type="radio" name="md" value="typed" checked> መጻፍ</label>
+  <label style="display:inline"><input type="radio" name="md" value="file"> Word / PDF / ፎቶ መጫን</label>
+  <div id="filebox" style="display:none;margin-top:8px">
+   <input type="file" id="f_lt" accept=".pdf,.docx,image/*">
+   <div class="hint" id="lt_st">PDF፣ Word (.docx) ወይም የደብዳቤ ፎቶ ይጫኑ። (የድሮ .doc ፋይል ካለዎት በ Word ከፍተው .docx ወይም PDF አድርገው ያስቀምጡ።)</div>
+   <div class="row" style="margin-top:8px"><span style="min-width:120px">ማህተሙ የሚገባበት ገጽ</span><select id="pg_sel"></select></div>
+  </div>
+ </div>
+ <div id="typed">
+ <label>ራስጌ (የተቋም ስም)</label>
+ <textarea id="in_hd" style="min-height:70px">ጋርዳ ማርታ ወረዳ ትምህርት ጽ/ቤት</textarea>
+ <div class="box"><b>ሎጎ (ከራስጌ በላይ)</b>
+  <div class="row" style="margin-top:4px"><span style="min-width:auto">የመቁረጫ ቅርጽ</span><select id="shape_lg"><option value="c">ክብ</option><option value="r">አራት ማዕዘን</option></select></div>
+  <input type="file" id="f_lg" accept="image/*" style="margin-top:6px">
+  <div class="row"><span>መጠን</span><input type="range" id="z_lg" min="40" max="220" value="90"></div>
+  <div class="row"><span>ነጭ ጀርባ</span><input type="range" id="t_lg" min="120" max="250" value="225"></div>
+  <label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin:6px 0 0"><input type="checkbox" id="keep_lg" checked> ሎጎውን እንዳለ አሳይ (ጀርባ አታስወግድ)</label>
+  <button type="button" class="sec" id="x_lg" style="margin-top:8px;display:none">ሎጎውን አስወግድ</button>
+ </div>
+ <label>ቁጥር</label><input type="text" id="in_no" value="ቁ/ጋ/ወ/ት/ጽ/ቤት/___">
+ <label>ቀን</label><input type="text" id="in_dt" placeholder="ለምሳሌ 05/04/2019">
+ <label>ለ</label><textarea id="in_to" style="min-height:80px" placeholder="ለሚመለከተው ሁሉ (ብዙ አድራሻ ካለ እያንዳንዱን በአዲስ መስመር ይጻፉ)"></textarea>
+ <label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin:4px 0 0"><input type="checkbox" id="to_num"> በቁጥር ዘርዝር</label>
+ <input type="hidden" id="in_to_unused" placeholder="ለሚመለከተው ሁሉ">
+ <label>ጉዳዩ</label><input type="text" id="in_sb" placeholder="የጉዳዩ ርዕስ">
+ <label>የደብዳቤ ጽሑፍ</label>
+ <textarea id="in_bd">እያከበርን፣ በዚህ ደብዳቤ ... ለማሳወቅ እንወዳለን።</textarea>
+ <label>የ1ኛ ፈራሚ ስም</label><input type="text" id="in_nm">
+ <label>የ1ኛ ፈራሚ ሥልጣን (በጽሑፍ፤ ወይም ከታች በፎቶ ይጫኑ)</label><input type="text" id="in_rl">
+ <label>የ2ኛ ፈራሚ ስም</label><input type="text" id="in_n2">
+ <label>የ2ኛ ፈራሚ ሥልጣን (በጽሑፍ፤ ወይም ከታች በፎቶ ይጫኑ)</label><input type="text" id="in_r2">
+
+ </div>
+ <div class="box"><b>ማህተም ፎቶ (በክብ ይቆረጣል)</b>
+  <input type="file" id="f_st" accept="image/*">
+  <div class="row"><span>መጠን</span><input type="range" id="z_st" min="60" max="260" value="140"></div>
+  <div class="row"><span>ነጭ ጀርባ</span><input type="range" id="t_st" min="120" max="250" value="215"></div>
+  <label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin:6px 0 0"><input type="checkbox" id="keep"> ክቡን እንዳለ አሳይ (ጀርባ አታስወግድ)</label>
+  <label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin:6px 0 0"><input type="checkbox" id="all_st"> ማህተሙ በሁሉም ገጽ ላይ ይሁን (ለብዙ ገጽ ደብዳቤ)</label>
+  <div class="hint" id="st_msg" style="color:#c0392b;margin:6px 0 0"></div>
+  <button type="button" class="sec" id="cr_re" style="margin-top:8px;display:none">እንደገና በክብ ቁረጥ</button>
+ </div>
+ <div class="box"><b>የ1ኛ ፈራሚ ፊርማ ፎቶ</b>
+  <input type="file" id="f_sg" accept="image/*">
+  <div class="row"><span>መጠን</span><input type="range" id="z_sg" min="60" max="300" value="150"></div>
+  <div class="row"><span>ነጭ ጀርባ</span><input type="range" id="t_sg" min="120" max="250" value="200"></div>
+ </div>
+ <div class="box"><b>የ2ኛ ፈራሚ ፊርማ ፎቶ</b>
+  <input type="file" id="f_s2" accept="image/*">
+  <div class="row"><span>መጠን</span><input type="range" id="z_s2" min="60" max="300" value="150"></div>
+  <div class="row"><span>ነጭ ጀርባ</span><input type="range" id="t_s2" min="120" max="250" value="200"></div>
+ </div>
+ <div class="box"><b>የ1ኛ ፈራሚ ሥልጣን ፎቶ (በአራት ማዕዘን ይቆረጣል)</b>
+  <input type="file" id="f_r1" accept="image/*">
+  <div class="row"><span>መጠን</span><input type="range" id="z_r1" min="60" max="400" value="200"></div>
+  <div class="row"><span>ነጭ ጀርባ</span><input type="range" id="t_r1" min="120" max="250" value="200"></div>
+  <button type="button" class="sec" id="x_r1" style="margin-top:8px;display:none">ፎቶውን አስወግድ (ወደ ጽሑፍ ተመለስ)</button>
+ </div>
+ <div class="box"><b>የ2ኛ ፈራሚ ሥልጣን ፎቶ (በአራት ማዕዘን ይቆረጣል)</b>
+  <input type="file" id="f_r2" accept="image/*">
+  <div class="row"><span>መጠን</span><input type="range" id="z_r2" min="60" max="400" value="200"></div>
+  <div class="row"><span>ነጭ ጀርባ</span><input type="range" id="t_r2" min="120" max="250" value="200"></div>
+  <button type="button" class="sec" id="x_r2" style="margin-top:8px;display:none">ፎቶውን አስወግድ (ወደ ጽሑፍ ተመለስ)</button>
+ </div>
+ <div class="box"><b>እስክቀይር አስታውስ (በዚህ መሳሪያ ላይ)</b>
+  <label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin:6px 0 0"><input type="checkbox" id="rem_st" checked> ማህተሙን እስክቀይር ድረስ አስታውስ</label>
+  <label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin:6px 0 0"><input type="checkbox" id="rem_oth"> ፊርማና ሥልጣን ፎቶዎችንም አስታውስ</label>
+  <button type="button" class="sec" id="clr_all" style="margin-top:8px">የተቀመጡትን ሁሉ አጥፋ</button>
+  <div class="hint" id="rem_msg" style="margin-top:6px">ፎቶዎቹ በዚህ ብሮውዘር ውስጥ ብቻ ይቀመጣሉ፤ ወደ ሌላ አይላኩም።</div>
+ </div>
+ <div class="box" id="dl_box" style="display:none"><b>የተስተካከለውን ደብዳቤ አውርድ</b>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="dl_pdf">PDF አውርድ</button><button type="button" id="dl_docx">Word (.docx) አውርድ</button></div>
+  <div class="hint" id="dl_st" style="margin-top:6px">ደብዳቤው ከማህተምና ከፊርማ ጋር በገጽ ምስል መልክ ይወርዳል።</div>
+ </div>
+ <div class="hint">ማህተሙንና ፊርማውን በደብዳቤው ላይ በመጎተት ቦታ ማስተካከል ይችላሉ። "ነጭ ጀርባ" ተንሸራታች የፎቶውን ነጭ ጀርባ የሚያስወግድበትን ደረጃ ይቀይራል።<br>PDF ለማውረድ ከገጹ የ Export → PDF ይጠቀሙ።</div>
+</div>
+<div class="view"><div id="fit">
+ <div id="fp" style="display:none"></div>
+ <div id="page">
+  <div id="hd"></div>
+  <div class="meta"><div id="o_no"></div><div id="o_dt"></div></div>
+  <div id="o_to" style="margin-top:10px;white-space:pre-wrap"></div>
+  <div id="o_sb" style="font-weight:700;text-align:center;text-decoration:underline;margin-top:8px"></div>
+  <div id="bd"></div>
+  <div id="sg" style="display:flex;justify-content:space-between;gap:20px"><div><div id="o_nm"></div><div id="o_rl" style="font-weight:400"></div></div><div style="text-align:right"><div id="o_n2"></div><div id="o_r2" style="font-weight:400"></div></div></div>
+  <div class="mark" id="m_sg"><img alt=""></div>
+  <div class="mark" id="m_s2"><img alt=""></div>
+  <div class="mark" id="m_lg"><img alt=""></div>
+  <div class="mark" id="m_r1"><img alt=""></div>
+  <div class="mark" id="m_r2"><img alt=""></div>
+  <div class="mark" id="m_st"><img alt=""></div>
+ </div>
+</div></div>
+</div>
+<div id="crop2" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99;align-items:center;justify-content:center;padding:12px;overflow:auto">
+ <div class="panel" style="max-width:600px;width:100%">
+  <b>በአራት ማዕዘን ይቁረጡ</b>
+  <div class="hint" style="margin:4px 0 8px">በምስሉ ላይ በመጎተት አራት ማዕዘን ይሳሉ፤ እንደገና በመጎተት ሌላ ይሳሉ። ከአራት ማዕዘኑ ውጭ ያለው ይቆረጣል። ሳይቆርጡ ለመጠቀም በቀጥታ “ቁረጥ” ይጫኑ።</div>
+  <canvas id="cv2" style="width:100%;touch-action:none;border-radius:8px;cursor:crosshair;background:#888"></canvas>
+  <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="cr2_ok">ቁረጥ</button><button type="button" class="sec" id="cr2_no">ሰርዝ</button></div>
+ </div>
+</div>
+<div id="crop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99;align-items:center;justify-content:center;padding:12px;overflow:auto">
+ <div class="panel" style="max-width:560px;width:100%">
+  <b>ማህተሙን በክብ ይቁረጡ</b>
+  <div class="hint" style="margin:4px 0 8px">ክቡን በመጎተት በማህተሙ ላይ ያድርጉት፤ በተንሸራታቹ መጠኑን ያስተካክሉ። ከክቡ ውጭ ያለው ይቆረጣል።</div>
+  <canvas id="cv" style="width:100%;touch-action:none;border-radius:8px;cursor:move;background:#888"></canvas>
+  <div class="row" style="margin-top:8px"><span>የክብ መጠን</span><input type="range" id="cr_r" min="10" max="100" value="80"></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="cr_ok">ቁረጥ</button><button type="button" class="sec" id="cr_no">ሰርዝ</button></div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const map={in_hd:'hd',in_no:'o_no',in_dt:'o_dt',in_to:'o_to',in_sb:'o_sb',in_bd:'bd',in_nm:'o_nm',in_rl:'o_rl',in_n2:'o_n2',in_r2:'o_r2'};
+function sync(){for(const k in map){let v=$(k).value;if(k==='in_to'&&v)v=fmtTo(v);if(0)v='ለ፦ '+v;if(k==='in_sb'&&v)v='ጉዳዩ፦ '+v;if(k==='in_no'&&v)v='ቁጥር፦ '+v;if(k==='in_dt'&&v)v='ቀን፦ '+v;$(map[k]).textContent=v}}
+Object.keys(map).forEach(k=>$(k).addEventListener('input',sync));sync();
+
+// scale preview
+function fit(){const v=document.querySelector('.view'),s=Math.min(1,(v.clientWidth-4)/794);const f=$('fit');f.style.transform='none';f.style.height='auto';f.style.width='794px';const h=f.offsetHeight;f.style.transform='scale('+s+')';f.style.height=(h*s)+'px';window._s=s}
+addEventListener('resize',fit);fit();
+
+const src={st:null,sg:null};const orig={},rb={};
+const defPos={st:{x:320,y:790,w:140},sg:{x:90,y:730,w:150},s2:{x:530,y:730,w:150},r1:{x:90,y:820,w:200},r2:{x:500,y:820,w:200}};
+function stampCircle(c){
+ const w=c.width,h=c.height,p=c.getContext('2d').getImageData(0,0,w,h).data,cx=new Uint32Array(w),cy=new Uint32Array(h);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(p[(j*w+i)*4+3]>60){cx[i]++;cy[j]++}
+ let x0=0,x1=w-1,y0=0,y1=h-1;
+ while(x0<w&&cx[x0]<3)x0++;while(x1>0&&cx[x1]<3)x1--;while(y0<h&&cy[y0]<3)y0++;while(y1>0&&cy[y1]<3)y1--;
+ const bw=x1-x0+1,bh=y1-y0+1;
+ if(bw<30||bh<30)return null;
+ const r=bw/bh;if(r<.85||r>1.18)return null;
+ const s=Math.min(bw,bh),ox=x0+(bw-s)/2,oy=y0+(bh-s)/2,R=s/2;
+ let tot=0,outc=0;
+ for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++)if(p[(j*w+i)*4+3]>60){tot++;const dx=i-(ox+R),dy=j-(oy+R);if(dx*dx+dy*dy>R*R*1.08)outc++}
+ if(!tot||outc/tot>.08)return null;
+ const o=document.createElement('canvas');o.width=o.height=s;const q=o.getContext('2d');
+ q.beginPath();q.arc(R,R,R,0,7);q.clip();q.drawImage(c,ox,oy,s,s,0,0,s,s);return o;
+}
+function process(k){
+ const c0=src[k];if(!c0)return;
+ const t=+$('t_'+k).value,c=document.createElement('canvas');
+ c.width=c0.width;c.height=c0.height;const x=c.getContext('2d');x.drawImage(c0,0,0);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+ const keep=(k==='st'&&$('keep').checked)||(k==='lg'&&$('keep_lg').checked);
+ for(let i=0;!keep&&i<p.length;i+=4){
+  const l=0.3*p[i]+0.59*p[i+1]+0.11*p[i+2];
+  if(l>=t){p[i+3]=0}else if(l>t-40){p[i+3]=Math.round(255*(t-l)/40)}
+ }
+ x.putImageData(d,0,0);
+ let out=c;
+ if(k==='st'){
+  out=c;const m=$('st_msg');$('cr_re').style.display='inline-block';
+  if(!out){m.textContent='ክብ ማህተም ብቻ ነው የሚቀበለው። ይህ ፎቶ ክብ አይደለም ወይም ጀርባው አልጸዳም። ክብ ማህተም በነጭ ወረቀት ላይ በደንብ ብርሃን ተነስቶ የተነሳ ፎቶ ይጫኑ፣ ወይም "ነጭ ጀርባ" ተንሸራታቹን ያስተካክሉ።';$('m_st').style.display='none';return}
+  m.textContent='';$('m_st').style.display='block';
+ }
+ $('m_'+k).querySelector('img').src=out.toDataURL('image/png');
+}
+function load(k,file){
+ if(!file)return;
+ const im=new Image(),u=URL.createObjectURL(file);
+ im.onload=()=>{
+  const m=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  URL.revokeObjectURL(u);
+  orig[k]=c;
+  if(k==='st'){openCrop(c,cc2=>fin(k,cc2));return}
+  if(k==='lg'){(($('shape_lg').value==='c')?openCrop:openRect)(c,cc2=>fin(k,cc2));return}
+  if(k==='sg'||k==='s2'||k==='r1'||k==='r2'){openRect(c,cc2=>fin(k,cc2));return}
+  fin(k,c);
+ };
+ im.src=u;
+}
+function fin(k,c){
+  src[k]=c;
+  if(rb[k])rb[k].style.display='inline-block';
+  if(k==='r1'||k==='r2'){$(k==='r1'?'o_rl':'o_r2').style.display='none';$('x_'+k).style.display='inline-block'}
+  const el=$('m_'+k);el.style.display='block';
+  el.style.width=$('z_'+k).value+'px';
+  if(!el.dataset.placed){const p=defPos[k];el.style.left=p.x+'px';el.style.top=p.y+'px';el.dataset.placed=1}
+  process(k);
+}
+['st','sg','s2','r1','r2'].forEach(k=>{
+ $('f_'+k).addEventListener('change',e=>load(k,e.target.files[0]));
+ $('z_'+k).addEventListener('input',e=>{$('m_'+k).style.width=e.target.value+'px'});
+ $('t_'+k).addEventListener('input',()=>process(k));
+ // drag
+ const el=$('m_'+k);let sx,sy,ox,oy,on=false;
+ el.addEventListener('pointerdown',e=>{on=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';el.style.zIndex=5;e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(!on)return;const s=window._s||1;el.style.left=(ox+(e.clientX-sx)/s)+'px';el.style.top=(oy+(e.clientY-sy)/s)+'px'});
+ const end=()=>{on=false;el.style.cursor='grab'};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+});
+// ---- circle crop for stamp ----
+let cropCb=null,cim=null,cc={x:0,y:0,r:0},dr=null;
+function drawCrop(){
+ const cv=$('cv'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.drawImage(cim,0,0);
+ g.save();g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.rect(0,0,cv.width,cv.height);g.arc(cc.x,cc.y,cc.r,0,7);g.fill('evenodd');g.restore();
+ g.strokeStyle='#fff';g.lineWidth=Math.max(2,cv.width/200);g.beginPath();g.arc(cc.x,cc.y,cc.r,0,7);g.stroke();
+}
+function openCrop(c,cb){
+ cim=c;cropCb=cb;const cv=$('cv');cv.width=c.width;cv.height=c.height;
+ cc={x:c.width/2,y:c.height/2,r:Math.min(c.width,c.height)*.4};
+ $('cr_r').value=80;$('crop').style.display='flex';drawCrop();
+}
+$('cr_r').addEventListener('input',e=>{cc.r=Math.min(cim.width,cim.height)/2*e.target.value/100;cc.x=Math.min(Math.max(cc.x,cc.r),cim.width-cc.r);cc.y=Math.min(Math.max(cc.y,cc.r),cim.height-cc.r);drawCrop()});
+{const cv=$('cv');
+ const pt=e=>{const b=cv.getBoundingClientRect(),k=cv.width/b.width;return{x:(e.clientX-b.left)*k,y:(e.clientY-b.top)*k}};
+ cv.addEventListener('pointerdown',e=>{const p=pt(e);dr={x:p.x-cc.x,y:p.y-cc.y};cv.setPointerCapture(e.pointerId);e.preventDefault()});
+ cv.addEventListener('pointermove',e=>{if(!dr)return;const p=pt(e);cc.x=Math.min(Math.max(p.x-dr.x,cc.r),cim.width-cc.r);cc.y=Math.min(Math.max(p.y-dr.y,cc.r),cim.height-cc.r);drawCrop()});
+ cv.addEventListener('pointerup',()=>{dr=null});cv.addEventListener('pointercancel',()=>{dr=null});
+}
+$('cr_ok').addEventListener('click',()=>{
+ const s=Math.round(cc.r*2),o=document.createElement('canvas');o.width=o.height=s;const q=o.getContext('2d');
+ q.beginPath();q.arc(s/2,s/2,s/2,0,7);q.clip();q.drawImage(cim,cc.x-cc.r,cc.y-cc.r,s,s,0,0,s,s);
+ $('crop').style.display='none';if(cropCb)cropCb(o);$('f_st').value='';
+});
+$('cr_no').addEventListener('click',()=>{$('crop').style.display='none';$('f_st').value=''});
+$('cr_re').addEventListener('click',()=>{if(cim)openCrop(cim,cc2=>fin('st',cc2))});
+$('keep').addEventListener('change',()=>process('st'));
+// ---- rectangle crop for signer role ----
+let rcCb=null,rim=null,rr=null,rp=null,rNo=null;
+function drawRect(){
+ const cv=$('cv2'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.drawImage(rim,0,0);
+ if(rr){g.save();g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.rect(0,0,cv.width,cv.height);g.rect(rr.x,rr.y,rr.w,rr.h);g.fill('evenodd');g.restore();g.strokeStyle='#fff';g.lineWidth=Math.max(2,cv.width/200);g.strokeRect(rr.x,rr.y,rr.w,rr.h)}
+}
+function openRect(c,cb,no){
+ rim=c;rcCb=cb;rNo=no||null;const cv=$('cv2');cv.width=c.width;cv.height=c.height;
+ rr={x:0,y:0,w:c.width,h:c.height};$('crop2').style.display='flex';drawRect();
+}
+{const cv=$('cv2');
+ const pt=e=>{const b=cv.getBoundingClientRect(),k=cv.width/b.width;return{x:Math.min(Math.max((e.clientX-b.left)*k,0),cv.width),y:Math.min(Math.max((e.clientY-b.top)*k,0),cv.height)}};
+ cv.addEventListener('pointerdown',e=>{rp=pt(e);rr={x:rp.x,y:rp.y,w:0,h:0};cv.setPointerCapture(e.pointerId);e.preventDefault();drawRect()});
+ cv.addEventListener('pointermove',e=>{if(!rp)return;const p=pt(e);rr={x:Math.min(rp.x,p.x),y:Math.min(rp.y,p.y),w:Math.abs(p.x-rp.x),h:Math.abs(p.y-rp.y)};drawRect()});
+ cv.addEventListener('pointerup',()=>{rp=null});cv.addEventListener('pointercancel',()=>{rp=null});
+}
+function closeRect(){$('crop2').style.display='none';['f_r1','f_r2','f_sg','f_s2','f_lt'].forEach(i=>{$(i).value=''})}
+$('cr2_ok').addEventListener('click',()=>{
+ if(!rr||rr.w<8||rr.h<8)return;
+ const o=document.createElement('canvas');o.width=Math.round(rr.w);o.height=Math.round(rr.h);
+ o.getContext('2d').drawImage(rim,rr.x,rr.y,rr.w,rr.h,0,0,o.width,o.height);
+ const cb=rcCb;closeRect();if(cb)cb(o);
+});
+$('cr2_no').addEventListener('click',()=>{const f=rNo;closeRect();if(f)f()});
+['r1','r2'].forEach(k=>{$('x_'+k).addEventListener('click',()=>{src[k]=null;const m=$('m_'+k);m.style.display='none';m.querySelector('img').removeAttribute('src');$(k==='r1'?'o_rl':'o_r2').style.display='';$('x_'+k).style.display='none';$('f_'+k).value=''})});
+['sg','s2','r1','r2'].forEach(k=>{const b=document.createElement('button');b.type='button';b.className='sec';b.textContent='እንደገና ቁረጥ';b.style.cssText='margin-top:6px;display:none';$('f_'+k).after(b);rb[k]=b;b.addEventListener('click',()=>{if(orig[k])openRect(orig[k],cc2=>fin(k,cc2))})});
+// ---- letter from file ----
+let mode='typed',pageEls=[];
+function place(){let t=$('page');if(mode==='file'&&pageEls.length)t=pageEls[+$('pg_sel').value]||pageEls[pageEls.length-1];['m_sg','m_s2','m_st','m_r1','m_r2'].forEach(id=>t.appendChild($(id)))}
+function setMode(m){mode=m;$('typed').style.display=m==='typed'?'':'none';$('filebox').style.display=m==='file'?'':'none';$('page').style.display=(m==='typed'||!pageEls.length)?'':'none';$('fp').style.display=(m==='file'&&pageEls.length)?'':'none';place();fit()}
+document.querySelectorAll('input[name=md]').forEach(r=>r.addEventListener('change',e=>setMode(e.target.value)));
+$('pg_sel').addEventListener('change',()=>{place();fit()});
+function mkBg(url,h){const d=document.createElement('div');d.className='pg bg';d.style.height=h+'px';d.style.backgroundImage='url('+url+')';return d}
+async function loadLetter(file){
+ if(!file)return;const st=$('lt_st'),fp=$('fp'),n=file.name.toLowerCase();
+ st.textContent='በመጫን ላይ...';pageEls=[];
+ try{
+  if(n.endsWith('.pdf')||file.type==='application/pdf'){
+   if(!window.pdfjsLib)throw new Error('pdf');
+   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+   for(let i=1;i<=pdf.numPages;i++){
+    const p=await pdf.getPage(i),v0=p.getViewport({scale:1}),v=p.getViewport({scale:1588/v0.width});
+    const c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+    await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+    pageEls.push(mkBg(c.toDataURL('image/jpeg',.92),794*v0.height/v0.width));
+   }
+  }else if(n.endsWith('.docx')){
+   if(!window.mammoth)throw new Error('docx');
+   const r=await mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()});
+   const d=document.createElement('div');d.className='pg dx';d.innerHTML=r.value;pageEls.push(d);
+  }else if(file.type.startsWith('image/')){
+   const u=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(file)});
+   const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+   const cv0=document.createElement('canvas'),mm=Math.min(1,1700/Math.max(im.width,im.height));cv0.width=Math.round(im.width*mm);cv0.height=Math.round(im.height*mm);cv0.getContext('2d').drawImage(im,0,0,cv0.width,cv0.height);
+   const cut=await new Promise(res=>openRect(cv0,res,()=>res(null)));
+   if(!cut){st.textContent='ተሰርዟል።';return}
+   pageEls.push(mkBg(cut.toDataURL('image/jpeg',.92),794*cut.height/cut.width));
+  }else{st.textContent='ይህ የፋይል ዓይነት አይደገፍም። PDF፣ .docx ወይም ፎቶ ይጠቀሙ።';return}
+  fp.innerHTML='';pageEls.forEach(e=>fp.appendChild(e));
+  const s=$('pg_sel');s.innerHTML='';pageEls.forEach((_,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+' / '+pageEls.length;s.appendChild(o)});
+  s.value=pageEls.length-1;
+  ['st','sg','s2','r1','r2'].forEach(k=>{const el=$('m_'+k);if(el.dataset.placed){const h=pageEls[+s.value].offsetHeight;el.style.top=Math.max(40,h-(k==='st'?300:k[0]==='r'?300:380))+'px'}});
+  st.textContent='ተጭኗል: '+file.name+' ('+pageEls.length+' ገጽ)። ማህተሙና ፊርማው የሚገባበትን ገጽ ከላይ ይምረጡ።';
+  setMode('file');
+ }catch(e){st.textContent='ፋይሉን ማንበብ አልተቻለም። ሌላ ፋይል ወይም PDF ይሞክሩ።'}
+}
+$('f_lt').addEventListener('change',e=>loadLetter(e.target.files[0]));
+// ---- download as PDF / Word ----
+let dl=null;
+(async()=>{try{dl=await window.claude.use('downloads')}catch(e){dl=null}if(dl)$('dl_box').style.display='block'})();
+function slices(c){
+ const sh=Math.floor(c.width*1123/794),r=[];
+ if(c.height<=sh*1.02){r.push(c);return r}
+ for(let y=0;y<c.height;y+=sh){const h=Math.min(sh,c.height-y),s=document.createElement('canvas');s.width=c.width;s.height=h;const g=s.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s.width,h);g.drawImage(c,0,y,c.width,h,0,0,c.width,h);r.push(s)}
+ return r;
+}
+async function buildDocx(sl){
+ const z=new JSZip(),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ z.file('[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ let rels='',body='';
+ sl.forEach((s,i)=>{
+  z.file('word/media/i'+i+'.jpeg',s.toDataURL('image/jpeg',.92).split(',')[1],{base64:true});
+  rels+='<Relationship Id="rId'+(i+10)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/i'+i+'.jpeg"/>';
+  const cx=790*9525,cy=Math.round(cx*s.height/s.width),n=i+1;
+  body+='<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+n+'" name="Picture '+n+'"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+n+'" name="i'+i+'.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId'+(i+10)+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+ });
+ z.file('word/_rels/document.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels+'</Relationships>');
+ z.file('word/document.xml',H+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>');
+ return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+async function exportDoc(kind){
+ const st=$('dl_st'),bt=[$('dl_pdf'),$('dl_docx')];
+ bt.forEach(b=>{b.disabled=true});st.textContent='በማዘጋጀት ላይ... (ጥቂት ሰከንዶች ይወስዳል)';
+ try{
+  if(!dl)throw new Error('nodl');
+  if(mode==='file'&&!pageEls.length)throw new Error('empty');
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const els=mode==='typed'?[$('page')]:pageEls,sl=[];
+  for(const el of els){
+   const c=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,onclone:d=>{const f=d.getElementById('fit');if(f){f.style.transform='none';f.style.height='auto'}d.querySelectorAll('.mark').forEach(m=>{m.style.outline='none'})}});
+   slices(c).forEach(s=>sl.push(s));
+  }
+  let blob,name;
+  if(kind==='pdf'){
+   const J=window.jspdf.jsPDF;let pdf=null;
+   sl.forEach(s=>{const hm=210*s.height/s.width,o=hm>=210?'p':'l';if(!pdf)pdf=new J({unit:'mm',format:[210,hm],orientation:o});else pdf.addPage([210,hm],o);pdf.addImage(s.toDataURL('image/jpeg',.92),'JPEG',0,0,210,hm)});
+   blob=pdf.output('blob');name='letter.pdf';
+  }else{blob=await buildDocx(sl);name='letter.docx'}
+  await dl.save({filename:name,data:blob});
+  st.textContent='ተዘጋጅቷል።';
+ }catch(e){
+  st.textContent=(e&&e.code==='declined')?'ማውረዱ ተሰርዟል።':(e&&e.message==='empty')?'መጀመሪያ ደብዳቤውን ይጫኑ።':'ፋይሉን ማዘጋጀት አልተቻለም። እንደገና ይሞክሩ።';
+ }
+ bt.forEach(b=>{b.disabled=false});
+}
+$('dl_pdf').addEventListener('click',()=>exportDoc('pdf'));
+$('dl_docx').addEventListener('click',()=>exportDoc('docx'));
+// ---- stamp on every page ----
+function syncClones(){
+ document.querySelectorAll('.stclone').forEach(e=>e.remove());
+ const m=$('m_st'),im=m.querySelector('img');
+ if(!$('all_st').checked||mode!=='file'||pageEls.length<2||m.style.display==='none'||!im.getAttribute('src'))return;
+ pageEls.forEach(p=>{
+  if(p===m.parentNode)return;
+  const c=document.createElement('div');c.className='mark stclone';
+  c.style.cssText='display:block;pointer-events:none;border-radius:50%;overflow:hidden;cursor:default;left:'+m.style.left+';top:'+m.style.top+';width:'+m.style.width;
+  const i=document.createElement('img');i.src=im.src;i.alt='';c.appendChild(i);p.appendChild(c);
+ });
+}
+{const _pl=place;place=function(){_pl();syncClones()}}
+$('all_st').addEventListener('change',syncClones);
+new MutationObserver(syncClones).observe($('m_st'),{attributes:true,attributeFilter:['style']});
+new MutationObserver(syncClones).observe($('m_st').querySelector('img'),{attributes:true,attributeFilter:['src']});
+// ---- remember images on this device ----
+const imgData={};let restoring=true,sT=null;
+function saveState(){
+ if(restoring)return;
+ try{
+  const o={keep:$('keep').checked,all:$('all_st').checked,items:{}};
+  localStorage.setItem('lt_opts',JSON.stringify({remSt:$('rem_st').checked,remOth:$('rem_oth').checked}));
+  ['st','sg','s2','r1','r2','lg'].forEach(k=>{
+   const m=$('m_'+k),rem=(k==='st'||k==='lg')?$('rem_st').checked:$('rem_oth').checked;
+   if(m&&rem&&src[k]&&imgData[k]){o.items[k]={img:imgData[k],l:m.style.left,t:m.style.top,z:$('z_'+k)?$('z_'+k).value:'',th:$('t_'+k)?$('t_'+k).value:''}}
+  });
+  localStorage.setItem('lt_state',JSON.stringify(o));
+  $('rem_msg').textContent='ፎቶዎቹ በዚህ ብሮውዘር ውስጥ ብቻ ይቀመጣሉ፤ ወደ ሌላ አይላኩም።';
+ }catch(e){$('rem_msg').textContent='ማስቀመጥ አልተቻለም (ማከማቻው ሞልቷል ወይም ተዘግቷል)።'}
+}
+function saveSoon(){clearTimeout(sT);sT=setTimeout(saveState,500)}
+{const _fin=fin;fin=function(k,c){_fin(k,c);try{imgData[k]=c.toDataURL('image/png')}catch(e){}saveSoon()}}
+['st','sg','s2','r1','r2','lg'].forEach(k=>{
+ const m=$('m_'+k);if(!m)return;
+ new MutationObserver(saveSoon).observe(m,{attributes:true,attributeFilter:['style']});
+ ['z_','t_'].forEach(p=>{const e=$(p+k);if(e)e.addEventListener('input',saveSoon)});
+});
+['rem_st','rem_oth','keep','all_st'].forEach(id=>$(id).addEventListener('change',saveSoon));
+['x_r1','x_r2'].forEach(id=>{const e=$(id);if(e)e.addEventListener('click',saveSoon)});
+$('clr_all').addEventListener('click',()=>{
+ try{localStorage.removeItem('lt_state')}catch(e){}
+ ['st','sg','s2','r1','r2','lg'].forEach(k=>{
+  src[k]=null;imgData[k]=null;const m=$('m_'+k);if(!m)return;
+  m.style.display='none';m.querySelector('img').removeAttribute('src');
+  if(rb[k])rb[k].style.display='none';
+  if(k==='r1'||k==='r2'){$(k==='r1'?'o_rl':'o_r2').style.display='';if($('x_'+k))$('x_'+k).style.display='none'}
+ });
+ syncClones();$('rem_msg').textContent='የተቀመጡት ተጠርገዋል።';
+});
+(function restore(){
+ let pending=0;
+ const done=()=>{pending--;if(pending<=0)restoring=false};
+ try{
+  const op=JSON.parse(localStorage.getItem('lt_opts')||'null');
+  if(op){$('rem_st').checked=!!op.remSt;$('rem_oth').checked=!!op.remOth}
+  const s=JSON.parse(localStorage.getItem('lt_state')||'null');
+  if(s&&s.items){
+   $('keep').checked=!!s.keep;$('all_st').checked=!!s.all;
+   Object.keys(s.items).forEach(k=>{
+    const it=s.items[k];if(!$('m_'+k)||!it||!it.img)return;
+    pending++;
+    const im=new Image();
+    im.onload=()=>{
+     try{
+      const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);
+      if(it.z&&$('z_'+k))$('z_'+k).value=it.z;
+      if(it.th&&$('t_'+k))$('t_'+k).value=it.th;
+      const m=$('m_'+k);m.style.left=it.l;m.style.top=it.t;m.dataset.placed='1';
+      orig[k]=c;fin(k,c);
+     }catch(e){}
+     done();
+    };
+    im.onerror=done;
+    im.src=it.img;
+   });
+  }
+ }catch(e){}
+ if(pending<=0)restoring=false;
+})();
+// ---- header logo ----
+defPos.lg={x:80,y:40,w:90};
+$('f_lg').addEventListener('change',e=>load('lg',e.target.files[0]));
+$('z_lg').addEventListener('input',e=>{$('m_lg').style.width=e.target.value+'px'});
+$('t_lg').addEventListener('input',()=>process('lg'));
+$('keep_lg').addEventListener('change',()=>process('lg'));
+{const b=document.createElement('button');b.type='button';b.className='sec';b.textContent='እንደገና ቁረጥ';b.style.cssText='margin-top:6px;display:none';$('f_lg').after(b);rb.lg=b;
+ b.addEventListener('click',()=>{if(orig.lg)(($('shape_lg').value==='c')?openCrop:openRect)(orig.lg,cc2=>fin('lg',cc2))})}
+{const x=$('x_lg');
+ const fx=fin;fin=function(k,c){fx(k,c);if(k==='lg')x.style.display='inline-block'};
+ x.addEventListener('click',()=>{src.lg=null;imgData.lg=null;const m=$('m_lg');m.style.display='none';m.querySelector('img').removeAttribute('src');x.style.display='none';rb.lg.style.display='none';$('f_lg').value='';saveSoon()});
+}
+{const el=$('m_lg');let sx,sy,ox,oy,on=false;
+ el.addEventListener('pointerdown',e=>{on=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';el.style.zIndex=5;e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(!on)return;const s=window._s||1;el.style.left=(ox+(e.clientX-sx)/s)+'px';el.style.top=(oy+(e.clientY-sy)/s)+'px'});
+ const end=()=>{on=false;el.style.cursor='grab'};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
+// ---- multiple addressees ----
+function fmtTo(v){
+ const L=v.split('\n').map(s=>s.trim()).filter(Boolean);
+ if(!L.length)return '';
+ if(L.length===1)return 'ለ፦ '+L[0];
+ const num=$('to_num')&&$('to_num').checked;
+ return 'ለ፦\n'+L.map((s,i)=>(num?(i+1)+'. ':'')+s).join('\n');
+}
+$('to_num').addEventListener('change',sync);
+sync();
+</script>
+</body>
+</html>
